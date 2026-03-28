@@ -15,16 +15,19 @@ class BlogPostTest {
 
     @Test
     void entity_testBlogPostEntityCreation() {
+        User author = new User();
+        author.setName("Author");
+        author.setEmail("author@test.com");
+        author.setPassword("password");
+        
         BlogPost post = new BlogPost();
         post.setTitle("Test");
         post.setContent("Some content");
-        post.setAuthor("Author");
+        post.setAuthor(author);
         assertEquals("Test", post.getTitle());
         assertEquals("Some content", post.getContent());
-        assertEquals("Author", post.getAuthor());
-        // createdAt/updatedAt set via lifecycle; test null before persist
+        assertEquals(author, post.getAuthor());
         assertNull(post.getCreatedAt());
-        assertNull(post.getUpdatedAt());
     }
     
     @Test

@@ -1,7 +1,9 @@
 package com.examly.springapp.controller;
 
 import com.examly.springapp.model.BlogPost;
+import com.examly.springapp.model.User;
 import com.examly.springapp.repository.BlogPostRepository;
+import com.examly.springapp.repository.UserRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -31,6 +33,9 @@ class BlogPostControllerTest {
     private BlogPostRepository repository;
 
     @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
     private ObjectMapper objectMapper;
 
     BlogPost sample;
@@ -38,10 +43,19 @@ class BlogPostControllerTest {
     @BeforeEach
     public void setup() {
         repository.deleteAll();
+        userRepository.deleteAll();
+        
+        User testUser = new User();
+        testUser.setName("Test Author");
+        testUser.setEmail("test@example.com");
+        testUser.setPassword("password");
+        testUser.setRole(User.Role.AUTHOR);
+        testUser = userRepository.save(testUser);
+        
         sample = new BlogPost();
         sample.setTitle("Test Title");
         sample.setContent("Test Content");
-        sample.setAuthor("Test Author");
+        sample.setAuthor(testUser);
         repository.save(sample);
     }
 
@@ -71,7 +85,7 @@ class BlogPostControllerTest {
         BlogPost toCreate = new BlogPost();
         toCreate.setTitle("Create Test");
         toCreate.setContent("Created content");
-        toCreate.setAuthor("Author");
+        // Author will be set by service layer
         mockMvc.perform(post("/api/posts")
             .contentType(MediaType.APPLICATION_JSON)
             .content(objectMapper.writeValueAsString(toCreate)))
@@ -87,7 +101,7 @@ class BlogPostControllerTest {
         BlogPost update = new BlogPost();
         update.setTitle("Updated Title");
         update.setContent("Updated Content");
-        update.setAuthor("Updated Author");
+        // Author will be validated by service layer
         mockMvc.perform(put("/api/posts/999999")
             .contentType(MediaType.APPLICATION_JSON)
             .content(objectMapper.writeValueAsString(update)))
